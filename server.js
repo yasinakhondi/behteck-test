@@ -1,8 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
-
 import connectDB from './config/database.js';
 import indexRoutes from './routes/index.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { NotFoundError } from './errors/AppError.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,30 +11,13 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/health', (req, res) => {
-  res.status(200).json({
-    status: 'hiiii behteckk tesssst',
-    message: 'Server is running',
-    timestamp: new Date().toISOString(),
-  });
-});
-
 app.use('/api', indexRoutes);
 
-app.use((req, res) => {
-  res.status(404).json({
-    error: 'Not Found',
-    message: `Route ${req.originalUrl} not found`,
-  });
+app.use((req, res, next) => {
+  next(new NotFoundError(`Route ${req.originalUrl} not found`));
 });
 
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal Server Error',
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
-  });
-});
+app.use(errorHandler);
 
 const initServer = async () => {
   try {

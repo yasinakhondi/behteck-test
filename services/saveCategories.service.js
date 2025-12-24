@@ -1,40 +1,18 @@
 import * as categoryRepo from '../repositories/category.repository.js';
-import { normalizeString } from '../validators/product.validator.js';
+import { normalizeAndUnique } from '../utils/normalizeString.js';
 
-export const saveCategories = async (categoryNames) => {
+export const saveCategories = async (validProducts) => {
   try {
-    if (!categoryNames || categoryNames.length === 0) {
-      return { created: 0, found: 0, total: 0 };
-    }
+    const categoryNames = validProducts
+      .map((product) => product.category)
+      .filter(Boolean);
 
-    const uniqueCategories = [
-      ...new Set(
-        categoryNames
-          .filter(Boolean)
-          .map((name) => normalizeString(name))
-          .filter((name) => name.length > 0)
-      ),
-    ];
+    const uniqueCategories = normalizeAndUnique(categoryNames);
 
-    if (uniqueCategories.length === 0) {
-      return { created: 0, found: 0, total: 0 };
-    }
+    const upsertResponse = await categoryRepo.upsertCategories(uniqueCategories);
 
-    const upsertResponse =
-      await categoryRepo.upsertCategories(uniqueCategories);
-
-    if (!upsertResponse?.result) {
-      throw new Error('Failed to save categories to database');
-    }
-
-    const bulkResult = upsertResponse.result;
-
-    return {
-      created: bulkResult.upsertedCount || 0,
-      found: bulkResult.matchedCount || 0,
-      total: uniqueCategories.length,
-    };
+    return { upsertResponse };
   } catch (error) {
-    throw new Error(`Failed to save categories: ${error.message}`);
+    throw error;
   }
 };

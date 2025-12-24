@@ -30,13 +30,14 @@ export const readFromExcel = (file) => {
     }
 
     const structureValidation = validateExcelStructure(rows);
+
     if (!structureValidation.isValid) {
       throw new Error(
         `Excel structure validation failed: ${structureValidation.errors.join(', ')}`
       );
     }
 
-    return { rows, sheetName };
+    return { rows };
   } catch (error) {
     throw new Error(`Failed to read Excel file: ${error.message}`);
   }

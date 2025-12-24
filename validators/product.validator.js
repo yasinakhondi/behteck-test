@@ -77,11 +77,3 @@ export const validateProducts = (products) => {
 
   return { valid, invalid, totalErrors };
 };
-
-export const normalizeString = (value) => {
-  if (!value || typeof value !== 'string') {
-    return '';
-  }
-
-  return value.trim().replace(/\s+/g, ' ').toLowerCase();
-};
