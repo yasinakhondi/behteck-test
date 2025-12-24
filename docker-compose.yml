@@ -1,0 +1,44 @@
+services:
+  api:
+    build: .
+    container_name: behteck-api
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      PORT: 3000
+      MONGODB_ADRESS: mongodb://admin:admin123@mongodb:27017/behteck_DB?authSource=admin
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
+    depends_on:
+      - mongodb
+    env_file:
+      - .env
+    networks:
+      - behteck-network
+
+  mongodb:
+    image: mongo:latest
+    container_name: behteck-mongodb
+    restart: always
+    ports:
+      - '27017:27017'
+    env_file:
+      - .env
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: behteck_DB
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - behteck-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  behteck-network:
+    driver: bridge
