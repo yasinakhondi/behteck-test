@@ -1,5 +1,16 @@
+import logger from '../utils/logger.js';
+
 export const errorHandler = (err, req, res, next) => {
-  console.error('Error:', err);
+  logger.error('Error occurred', {
+    error: err.message,
+    stack: err.stack,
+    statusCode: err.statusCode,
+    code: err.code,
+    name: err.name,
+    path: req.path,
+    method: req.method,
+    url: req.originalUrl,
+  });
 
   // AppError (custom errors)
   if (err.statusCode) {

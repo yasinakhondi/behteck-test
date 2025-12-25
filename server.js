@@ -4,6 +4,7 @@ import connectDB from './config/database.js';
 import indexRoutes from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { NotFoundError } from './errors/AppError.js';
+import logger from './utils/logger.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,15 +24,13 @@ const initServer = async () => {
   try {
     await connectDB();
     app.listen(PORT, () => {
-      console.log(
-        `*************Server is running on port ${PORT} *************`
-      );
+      logger.info(`Server is running on port ${PORT}`, { port: PORT });
     });
   } catch (err) {
-    console.error(
-      'Failed to start server (mooooongooDB connection error):',
-      err
-    );
+    logger.error('Failed to start server - MongoDB connection error', {
+      error: err.message,
+      stack: err.stack,
+    });
     process.exit(1);
   }
 };

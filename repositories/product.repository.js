@@ -12,3 +12,17 @@ export const upsertProducts = async (productDocs) => {
   const result = await Product.bulkWrite(operations, { ordered: false });
   return { result };
 };
+
+export const findProducts = async (filters, sort, skip, limit) => {
+  return await Product.find(filters)
+    .populate('category', 'name description')
+    .populate('subcategory', 'name description')
+    .sort(sort)
+    .skip(skip)
+    .limit(limit)
+    .lean();
+};
+
+export const countProducts = async (filters) => {
+  return await Product.countDocuments(filters);
+};

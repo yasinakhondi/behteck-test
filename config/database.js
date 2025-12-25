@@ -1,21 +1,31 @@
 import mongoose from 'mongoose';
+import logger from '../utils/logger.js';
 
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGODB_ADRESS, {});
-    console.log(`MongoDB Connecteddd *************************************`);
+    logger.info('MongoDB connected successfully', {
+      host: conn.connection.host,
+      name: conn.connection.name,
+    });
   } catch (error) {
-    console.error(`Database connection error: ${error.message}`);
+    logger.error('Database connection error', {
+      error: error.message,
+      stack: error.stack,
+    });
     process.exit(1);
   }
 };
 
 mongoose.connection.on('disconnected', () => {
-  console.log('MongoDB disconnected');
+  logger.warn('MongoDB disconnected');
 });
 
 mongoose.connection.on('error', (err) => {
-  console.error(`MongoDB connection error: ${err}`);
+  logger.error('MongoDB connection error', {
+    error: err.message,
+    stack: err.stack,
+  });
 });
 
 export default connectDB;

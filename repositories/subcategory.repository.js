@@ -16,3 +16,9 @@ export const upsertSubcategories = async (subcategories) => {
   const result = await Subcategory.bulkWrite(operations, { ordered: false });
   return { result };
 };
+
+export const findSubcategoriesByNameRegex = async (searchRegex) => {
+  return await Subcategory.find({
+    name: searchRegex,
+  }).select('_id');
+};

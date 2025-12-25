@@ -16,3 +16,9 @@ export const upsertCategories = async (categoryNames) => {
 export const findCategories = async () => {
   return await Category.find({});
 };
+
+export const findCategoriesByNameRegex = async (searchRegex) => {
+  return await Category.find({
+    name: searchRegex,
+  }).select('_id');
+};
